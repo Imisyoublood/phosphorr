@@ -3,9 +3,7 @@ package dev.phosphorr;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Shared mod metadata accessible to both client and (potential) server entrypoints.
- */
+/** Mod-wide constants and shared logger. */
 public final class Phosphorr {
     public static final String MOD_ID = "phosphorr";
     public static final String DISPLAY = "Phosphorr";

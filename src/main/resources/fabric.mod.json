@@ -2,27 +2,29 @@
   "schemaVersion": 1,
   "id": "phosphorr",
   "version": "${version}",
-  "name": "Phosphorr",
-  "description": "PvP-assist mod: smart crits, punish crits, sprint-reset combos.",
+  "name": "Phosphorr AutoParkour",
+  "description": "Client-side auto-parkour: jumps automatically when you walk to the edge of a block. Drives jumps through vanilla input so the server sees normal player physics.",
   "authors": [
     "Imisyoublood"
   ],
   "contact": {
     "homepage": "https://github.com/Imisyoublood/phosphorr",
-    "sources": "https://github.com/Imisyoublood/phosphorr"
+    "sources":  "https://github.com/Imisyoublood/phosphorr"
   },
   "license": "MIT",
-  "icon": "assets/phosphorr/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
       "dev.phosphorr.PhosphorrClient"
     ]
   },
+  "mixins": [
+    "phosphorr.mixins.json"
+  ],
   "depends": {
-    "fabricloader": ">=0.19.0",
-    "minecraft": "~1.21.11",
-    "java": ">=21",
-    "fabric-api": "*"
+    "fabricloader": ">=0.16.0",
+    "minecraft":    "~1.21.11",
+    "java":         ">=21",
+    "fabric-api":   "*"
   }
 }
