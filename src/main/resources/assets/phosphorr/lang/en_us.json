@@ -1,0 +1,11 @@
+{
+  "phosphorr.toggle.on": "§a[Phosphorr] §fENABLED",
+  "phosphorr.toggle.off": "§c[Phosphorr] §fDISABLED",
+  "phosphorr.module.on": "§a[Phosphorr] §f%s §aon",
+  "phosphorr.module.off": "§c[Phosphorr] §f%s §coff",
+  "phosphorr.bind.set": "§b[Phosphorr] §ftoggle key set to §e%s",
+  "phosphorr.bind.cleared": "§b[Phosphorr] §ftoggle key cleared",
+  "phosphorr.status.header": "§b[Phosphorr] §fStatus:",
+  "key.phosphorr.toggle": "Toggle Phosphorr",
+  "key.categories.phosphorr": "Phosphorr"
+}
