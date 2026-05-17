@@ -1,7 +1,7 @@
 package dev.phosphorr.input;
 
 import dev.phosphorr.PhosphorrClient;
-import dev.phosphorr.config.PhosphorrConfig;
+import dev.phosphorr.config.AutoParkourConfig;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.input.KeyInput;
@@ -11,11 +11,11 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Manages the master toggle keybind. The user can either:
+ * Manages the master toggle keybind. Two ways to set the bind:
  * <ul>
- *   <li>open Minecraft's Controls menu and rebind the entry registered here, or</li>
- *   <li>run {@code /phosphor bind <key>} which writes directly to config and
- *       re-applies the bind.</li>
+ *   <li>Open Minecraft's "Controls" menu and rebind the entry registered here.</li>
+ *   <li>Run {@code /autoparkour bind <key>} which writes the GLFW code to config
+ *       and re-applies the bind on the fly.</li>
  * </ul>
  */
 public final class KeybindManager {
@@ -41,7 +41,6 @@ public final class KeybindManager {
         if (k < 0) {
             toggle.setBoundKey(InputUtil.UNKNOWN_KEY);
         } else {
-            // KeyInput record: (key, scancode, modifiers); MC handles the rest.
             toggle.setBoundKey(InputUtil.fromKeyCode(new KeyInput(k, 0, 0)));
         }
     }
@@ -53,12 +52,12 @@ public final class KeybindManager {
         applyConfigKey();
     }
 
-    /** Drive bind state — must be called every client tick. */
+    /** Drive bind state. Must be called every client tick. */
     public void tick(MinecraftClient mc) {
         if (toggle == null) return;
         boolean down = toggle.isPressed();
         if (down && !wasDown) {
-            PhosphorrConfig cfg = PhosphorrClient.config();
+            AutoParkourConfig cfg = PhosphorrClient.config();
             cfg.enabled = !cfg.enabled;
             cfg.save();
             if (mc.player != null) {
@@ -69,7 +68,7 @@ public final class KeybindManager {
         wasDown = down;
     }
 
-    /** Look up a GLFW key code by friendly name (e.g. "v", "rcontrol", "f6"). */
+    /** Look up a GLFW key code from a friendly name (e.g. "v", "rcontrol", "f6"). */
     public static int parseKey(String name) {
         if (name == null) return -1;
         String n = name.trim().toLowerCase();

@@ -1,10 +1,11 @@
 package dev.phosphorr.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.phosphorr.PhosphorrClient;
+import dev.phosphorr.config.AutoParkourConfig;
 import dev.phosphorr.input.KeybindManager;
-import dev.phosphorr.module.Module;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.text.Text;
 
@@ -12,23 +13,23 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.arg
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
 
 /**
- * {@code /phosphor} command tree.
+ * {@code /autoparkour} command tree.
  *
  * <pre>
- * /phosphor on
- * /phosphor off
- * /phosphor toggle &lt;module|all&gt;
- * /phosphor bind &lt;key|none&gt;
- * /phosphor status
+ * /autoparkour                    -- show status
+ * /autoparkour on
+ * /autoparkour off
+ * /autoparkour toggle
+ * /autoparkour bind &lt;key|none&gt;
+ * /autoparkour rate &lt;jumps-per-second&gt;
+ * /autoparkour gap &lt;blocks&gt;       -- maxGapDepth
+ * /autoparkour rise &lt;blocks&gt;      -- maxRise
  * </pre>
- *
- * <p>The shorthand {@code /phosphor on/off} flips the master switch.
- * Module names: {@code critassist}, {@code punishcrit}, {@code sprintcue}.</p>
  */
 public final class PhosphorrCommand {
 
     public static void register(CommandDispatcher<FabricClientCommandSource> d) {
-        d.register(literal("phosphor")
+        d.register(literal("autoparkour")
                 .executes(ctx -> { sendStatus(ctx.getSource()); return 1; })
 
                 .then(literal("on").executes(ctx -> {
@@ -45,12 +46,14 @@ public final class PhosphorrCommand {
                     return 1;
                 }))
 
-                .then(literal("toggle")
-                        .then(argument("module", StringArgumentType.word())
-                                .executes(ctx -> {
-                                    String name = StringArgumentType.getString(ctx, "module");
-                                    return runToggle(ctx.getSource(), name);
-                                })))
+                .then(literal("toggle").executes(ctx -> {
+                    AutoParkourConfig cfg = PhosphorrClient.config();
+                    cfg.enabled = !cfg.enabled;
+                    cfg.save();
+                    ctx.getSource().sendFeedback(Text.translatable(
+                            cfg.enabled ? "phosphorr.toggle.on" : "phosphorr.toggle.off"));
+                    return 1;
+                }))
 
                 .then(literal("bind")
                         .then(argument("key", StringArgumentType.word())
@@ -58,51 +61,59 @@ public final class PhosphorrCommand {
                                     String key = StringArgumentType.getString(ctx, "key");
                                     int code = KeybindManager.parseKey(key);
                                     PhosphorrClient.keys().rebind(code);
-                                    if (code < 0) {
-                                        ctx.getSource().sendFeedback(
-                                                Text.translatable("phosphorr.bind.cleared"));
-                                    } else {
-                                        ctx.getSource().sendFeedback(
-                                                Text.translatable("phosphorr.bind.set",
-                                                        KeybindManager.keyDisplay(code)));
-                                    }
+                                    ctx.getSource().sendFeedback(code < 0
+                                            ? Text.translatable("phosphorr.bind.cleared")
+                                            : Text.translatable("phosphorr.bind.set",
+                                                    KeybindManager.keyDisplay(code)));
                                     return 1;
                                 })))
 
-                .then(literal("status").executes(ctx -> { sendStatus(ctx.getSource()); return 1; }))
+                .then(literal("rate")
+                        .then(argument("jumps", IntegerArgumentType.integer(1, 20))
+                                .executes(ctx -> {
+                                    int v = IntegerArgumentType.getInteger(ctx, "jumps");
+                                    PhosphorrClient.config().maxJumpsPerSecond = v;
+                                    PhosphorrClient.config().save();
+                                    ctx.getSource().sendFeedback(
+                                            Text.literal("§b[Phosphorr] §fmax jumps/sec → §e" + v));
+                                    return 1;
+                                })))
+
+                .then(literal("gap")
+                        .then(argument("blocks", IntegerArgumentType.integer(0, 16))
+                                .executes(ctx -> {
+                                    int v = IntegerArgumentType.getInteger(ctx, "blocks");
+                                    PhosphorrClient.config().maxGapDepth = v;
+                                    PhosphorrClient.config().save();
+                                    ctx.getSource().sendFeedback(
+                                            Text.literal("§b[Phosphorr] §fmax gap depth → §e" + v));
+                                    return 1;
+                                })))
+
+                .then(literal("rise")
+                        .then(argument("blocks", IntegerArgumentType.integer(0, 2))
+                                .executes(ctx -> {
+                                    int v = IntegerArgumentType.getInteger(ctx, "blocks");
+                                    PhosphorrClient.config().maxRise = v;
+                                    PhosphorrClient.config().save();
+                                    ctx.getSource().sendFeedback(
+                                            Text.literal("§b[Phosphorr] §fmax rise → §e" + v));
+                                    return 1;
+                                })))
         );
     }
 
-    private static int runToggle(FabricClientCommandSource src, String name) {
-        var cfg = PhosphorrClient.config();
-        if (name.equalsIgnoreCase("all")) {
-            cfg.enabled = !cfg.enabled;
-            cfg.save();
-            src.sendFeedback(Text.translatable(cfg.enabled
-                    ? "phosphorr.toggle.on" : "phosphorr.toggle.off"));
-            return 1;
-        }
-
-        Module m = PhosphorrClient.modules().get(name.toLowerCase());
-        if (m == null) {
-            src.sendError(Text.literal("Unknown module: " + name));
-            return 0;
-        }
-        m.setEnabled(!m.isEnabled());
-        src.sendFeedback(Text.translatable(
-                m.isEnabled() ? "phosphorr.module.on" : "phosphorr.module.off", m.id()));
-        return 1;
-    }
-
     private static void sendStatus(FabricClientCommandSource src) {
-        var cfg = PhosphorrClient.config();
+        AutoParkourConfig cfg = PhosphorrClient.config();
         src.sendFeedback(Text.translatable("phosphorr.status.header"));
-        src.sendFeedback(Text.literal(" master: " + (cfg.enabled ? "§aon" : "§coff")));
-        for (Module m : PhosphorrClient.modules().all()) {
-            src.sendFeedback(Text.literal("  " + m.id() + ": "
-                    + (m.isEnabled() ? "§aon" : "§coff")));
-        }
-        src.sendFeedback(Text.literal(" bind: §e"
+        src.sendFeedback(Text.literal(" enabled:        " + (cfg.enabled ? "§aon" : "§coff")));
+        src.sendFeedback(Text.literal(" require-W:      " + cfg.requireForwardInput));
+        src.sendFeedback(Text.literal(" no-sneak:       " + cfg.blockedWhenSneaking));
+        src.sendFeedback(Text.literal(" only-on-ground: " + cfg.onlyOnGround));
+        src.sendFeedback(Text.literal(" max-rate:       §e" + cfg.maxJumpsPerSecond + "§f /s"));
+        src.sendFeedback(Text.literal(" max-gap-depth:  §e" + cfg.maxGapDepth + "§f blocks"));
+        src.sendFeedback(Text.literal(" max-rise:       §e" + cfg.maxRise + "§f blocks"));
+        src.sendFeedback(Text.literal(" bind:           §e"
                 + KeybindManager.keyDisplay(cfg.toggleKey)));
     }
 }

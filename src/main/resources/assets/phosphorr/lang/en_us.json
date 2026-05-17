@@ -1,11 +1,9 @@
 {
-  "phosphorr.toggle.on": "§a[Phosphorr] §fENABLED",
-  "phosphorr.toggle.off": "§c[Phosphorr] §fDISABLED",
-  "phosphorr.module.on": "§a[Phosphorr] §f%s §aon",
-  "phosphorr.module.off": "§c[Phosphorr] §f%s §coff",
-  "phosphorr.bind.set": "§b[Phosphorr] §ftoggle key set to §e%s",
-  "phosphorr.bind.cleared": "§b[Phosphorr] §ftoggle key cleared",
-  "phosphorr.status.header": "§b[Phosphorr] §fStatus:",
-  "key.phosphorr.toggle": "Toggle Phosphorr",
+  "phosphorr.toggle.on":   "§a[AutoParkour] §fENABLED",
+  "phosphorr.toggle.off":  "§c[AutoParkour] §fDISABLED",
+  "phosphorr.bind.set":     "§b[AutoParkour] §ftoggle key set to §e%s",
+  "phosphorr.bind.cleared": "§b[AutoParkour] §ftoggle key cleared",
+  "phosphorr.status.header":"§b[AutoParkour] §fStatus:",
+  "key.phosphorr.toggle":   "Toggle AutoParkour",
   "key.categories.phosphorr": "Phosphorr"
 }
